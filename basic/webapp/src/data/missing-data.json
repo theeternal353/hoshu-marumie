@@ -1,0 +1,90 @@
+[
+  {
+    "slug": "hoshu-honbu",
+    "name": "日本保守党（本部）",
+    "representative": null,
+    "year": 2026,
+    "document": "収支報告書（2026年分）",
+    "status": "not_published",
+    "status_label": "未公表（公表時期になっていない）",
+    "detail": "2027年11月頃の公表見込み（総務省の定期公表）。",
+    "source_hint": "https://www.soumu.go.jp/senkyo/seiji_s/seijishikin/"
+  },
+  {
+    "slug": "hoshu-honbu",
+    "name": "日本保守党（本部）",
+    "representative": null,
+    "year": 2026,
+    "document": "政党交付金使途等報告書（2026年分）",
+    "status": "not_published",
+    "status_label": "未公表（公表時期になっていない）",
+    "detail": "2027年9月頃の公表見込み。",
+    "source_hint": "https://www.soumu.go.jp/senkyo/seiji_s/seijishikin/"
+  },
+  {
+    "slug": "hoshu-hokkaido",
+    "name": "日本保守党北海道支部",
+    "representative": "小野寺秀",
+    "year": 2025,
+    "document": "収支報告書（2025年分）",
+    "status": "not_found_in_publication",
+    "status_label": "未取得（届出はあるが、公表分に報告書が見当たらない）",
+    "detail": "北海道選管の政治団体名簿（2025-12-31現在）に『政党の支部』として記載（所在地 帯広市、所管 十勝支所）。2026-11-27公表分に同支部の報告書なし。本部2025年分では交付金 9,900,000円の交付先として記載。",
+    "source_hint": "北海道選挙管理委員会 十勝支所（十勝総合振興局 地域政策課 0155-27-8521）／https://www.pref.hokkaido.lg.jp/hs/seijidantai/141956.html"
+  },
+  {
+    "slug": "hoshu-fukuoka",
+    "name": "日本保守党福岡支部",
+    "representative": "森健太郎",
+    "year": 2025,
+    "document": "収支報告書（2025年分）",
+    "status": "not_found_in_publication",
+    "status_label": "未取得（届出はあるが、公表分に報告書が見当たらない）",
+    "detail": "福岡県の政治団体名簿（2025-12-31現在）に『政党の支部』として記載（所在地 福岡市中央区、国会議員関係政治団体1号）。2026-11-27公表分・2026-03-27期限後分に同支部の報告書なし。本部2025年分では交付金 8,700,000円の交付先として記載。",
+    "source_hint": "福岡県選挙管理委員会 092-643-3077／https://www.pref.fukuoka.lg.jp/contents/seizishikinkouhyou-r81127.html"
+  },
+  {
+    "slug": "kawamura-dantai",
+    "name": "河村たかし氏の政治団体",
+    "representative": "河村たかし",
+    "year": null,
+    "document": "収支報告書",
+    "status": "not_investigated",
+    "status_label": "未調査",
+    "detail": "河村たかし氏（2024年衆院選 日本保守党公認、2026-01-16除籍）の政治団体（河村たかし政策研究会など）は総務省・愛知県の一覧で確認していない。名古屋支部の記載に『河村たかし政策研究会』との寄附のやり取りがある。",
+    "source_hint": "愛知県選挙管理委員会の政治資金収支報告書公表ページ"
+  },
+  {
+    "slug": "hyakuta-dantai",
+    "name": "百田尚樹氏の政治団体",
+    "representative": "百田尚樹",
+    "year": 2025,
+    "document": "国会議員関係政治団体の収支報告書",
+    "status": "none_listed",
+    "status_label": "該当なし（公表一覧で確認）",
+    "detail": "総務省『総務大臣届出の国会議員関係政治団体の収支報告書（再掲）』2024年分・2025年分の一覧に同氏の団体はない。",
+    "source_hint": "https://www.soumu.go.jp/senkyo/seiji_s/seijishikin/reports/SS20261127/SG/index.html"
+  },
+  {
+    "slug": "shimada-dantai",
+    "name": "島田洋一氏の政治団体",
+    "representative": "島田洋一",
+    "year": 2025,
+    "document": "国会議員関係政治団体の収支報告書",
+    "status": "none_listed",
+    "status_label": "該当なし（公表一覧で確認）",
+    "detail": "総務省『総務大臣届出の国会議員関係政治団体の収支報告書（再掲）』2024年分・2025年分の一覧に同氏の団体はない。",
+    "source_hint": "https://www.soumu.go.jp/senkyo/seiji_s/seijishikin/reports/SS20261127/SG/index.html"
+  },
+  {
+    "slug": "*",
+    "name": "全団体",
+    "representative": null,
+    "year": 2026,
+    "document": "収支報告書（2026年分）",
+    "status": "not_published",
+    "status_label": "未公表（公表時期になっていない）",
+    "detail": "2026年分は総務省・各選管とも2027年秋の公表見込み。",
+    "source_hint": ""
+  }
+]
