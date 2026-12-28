@@ -1,0 +1,187 @@
+import "server-only";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import SiteBottomBlock from "@/client/components/common/SiteBottomBlock";
+import TransparencySection from "@/client/components/common/TransparencySection";
+import Breadcrumbs from "@/client/components/layout/Breadcrumbs";
+import MainColumn from "@/client/components/layout/MainColumn";
+import RevealOnScroll from "@/client/components/layout/RevealOnScroll";
+import BalanceSheetSection from "@/client/components/top-page/BalanceSheetSection";
+import OrganizationCashFlowSection from "@/client/components/top-page/OrganizationCashFlowSection";
+import OrganizationHeadingSection from "@/client/components/top-page/OrganizationHeadingSection";
+import PartyHeadingSection from "@/client/components/top-page/PartyHeadingSection";
+import TransactionsSection from "@/client/components/top-page/TransactionsSection";
+import { loadTopPageData } from "@/server/contexts/public-finance/presentation/loaders/load-top-page-data";
+import { loadOrganizations } from "@/server/contexts/public-finance/presentation/loaders/load-organizations";
+import { loadOrganizationProfile } from "@/server/contexts/public-finance/presentation/loaders/load-organization-profile";
+import { PublishedFiscalYears } from "@/server/contexts/public-finance/domain/models/published-fiscal-years";
+import { formatUpdatedAt } from "@/client/lib/format-date";
+import { getBalanceSheetAsOf } from "@/client/lib/balance-sheet-heading";
+import { buildProfileLinks } from "@/client/lib/profile-links";
+import { shareMetadata } from "@/app/site-metadata";
+import { SourceNotes } from "@/client/components/common/SourceNotes";
+
+export const dynamicParams = false;
+
+export async function generateStaticParams() {
+  const { organizations } = await loadOrganizations();
+  return organizations.flatMap(({ slug }) =>
+    PublishedFiscalYears.all.map((year) => ({ slug, year: String(year) })),
+  );
+}
+
+interface OrgPageProps {
+  params: Promise<{
+    slug: string;
+    year: string;
+  }>;
+}
+
+export async function generateMetadata({ params }: OrgPageProps): Promise<Metadata> {
+  const { slug, year } = await params;
+
+  const { organizations } = await loadOrganizations();
+  const currentOrganization = organizations.find((org) => org.slug === slug);
+
+  // 見つからなければサイト名だけのタイトルとトップの画像（ルートの既定）にする
+  if (!currentOrganization?.displayName) return {};
+  const title = `${currentOrganization.displayName}の収支`;
+  const metaTitle = `${currentOrganization.displayName} ${year}年分の政治資金収支｜日本保守党 まる見え政治資金（非公式）`;
+  const metaDescription = `${currentOrganization.displayName}の${year}年分の政治資金収支報告書を、総務省・選挙管理委員会の公表資料に基づき項目別の年間合計で掲載しています。`;
+  // シェアしたときの画像は、その団体・その年の収支の図（データが無ければ画像の側でトップの画像を返す）
+  return PublishedFiscalYears.includes(Number(year))
+    ? {
+        title,
+        ...shareMetadata(
+          { url: `/o/${slug}/${year}/og-image.png`, alt: `${currentOrganization.displayName} ${year}年分` },
+          `/o/${slug}/${year}`,
+          metaTitle,
+          metaDescription,
+        ),
+      }
+    : { title };
+}
+
+export default async function OrgPage({ params }: OrgPageProps) {
+  const { slug, year: yearParam } = await params;
+
+  // 年度の妥当性をチェック（4桁の数字でない・公開していない年度は 404）
+  const financialYear = Number(yearParam);
+  if (!/^\d{4}$/.test(yearParam) || !PublishedFiscalYears.includes(financialYear)) {
+    notFound();
+  }
+
+  // slugの妥当性をチェック
+  const { organizations } = await loadOrganizations();
+  const currentOrganization = organizations.find((org) => org.slug === slug);
+  if (!currentOrganization) {
+    notFound();
+  }
+
+  const slugs = [slug];
+  const organizationName = currentOrganization.displayName || "未登録の政治団体";
+
+  // 統合アクションで全データを取得
+  const data = await loadTopPageData({
+    slugs,
+    page: 1,
+    perPage: 6, // 表示用に6件のみ取得
+    financialYear,
+  }).catch((error) => {
+    console.error("loadTopPageData error:", error);
+    return null;
+  });
+
+  const updatedAt = formatUpdatedAt(data?.transactionData?.lastUpdatedAt ?? null);
+  const eyebrow = `${organizationName}・${financialYear}年`;
+  const years = PublishedFiscalYears.all.map((y) => ({ year: y, href: `/o/${slug}/${y}` }));
+  // 政党ページにするかは、トップページ・メニューと同じく政治団体区分から決めた種別で決める。
+  // ほかは政治団体ページ（代表者の写真・SNS の見出し）にする
+  const isParty = currentOrganization?.kind === "party";
+  const isUnpublished = PublishedFiscalYears.isUnpublished(financialYear);
+  const pageTitle = `${organizationName}の収支`;
+  const breadcrumbLabel = `${pageTitle}・${financialYear}年`;
+
+  const profile = isParty
+    ? null
+    : await loadOrganizationProfile(slug).catch((error) => {
+        console.error("loadOrganizationProfile error:", error);
+        return null;
+      });
+  const photoVersion = profile?.photoVersion;
+
+  const latterSections = (
+    <>
+      {!isUnpublished && <BalanceSheetSection
+        data={data?.balanceSheetData}
+        updatedAt={getBalanceSheetAsOf(financialYear, updatedAt)}
+        eyebrow={eyebrow}
+      />}
+      {!isUnpublished && <TransactionsSection
+        transactionData={data?.transactionData ?? null}
+        updatedAt={updatedAt}
+        slug={slug}
+        year={financialYear}
+        eyebrow={eyebrow}
+      />}
+      <SourceNotes slug={slug} year={financialYear} />
+      <SiteBottomBlock />
+      <Breadcrumbs current={breadcrumbLabel} position="bottom" />
+      <RevealOnScroll />
+    </>
+  );
+
+  if (!isParty) {
+    return (
+      <MainColumn spacing="compact">
+        <div className="flex flex-col gap-5">
+          <Breadcrumbs current={breadcrumbLabel} />
+          <h1 className="sr-only">{pageTitle}</h1>
+          <OrganizationHeadingSection
+            organizationName={organizationName}
+            formalName={currentOrganization?.orgName || organizationName}
+            photoUrl={
+              photoVersion
+                ? `/api/organizations/${encodeURIComponent(slug)}/photo?v=${encodeURIComponent(photoVersion)}`
+                : null
+            }
+            links={buildProfileLinks(profile?.websiteUrl ?? null, profile?.snsUrls ?? [])}
+            years={years}
+            currentYear={financialYear}
+          />
+        </div>
+        <OrganizationCashFlowSection
+          eyebrow={eyebrow}
+          updatedAt={updatedAt}
+          political={data?.political ?? null}
+          friendly={data?.friendly ?? null}
+          summary={isUnpublished ? null : data?.summary ?? null}
+          unpublished={isUnpublished}
+        />
+        {latterSections}
+      </MainColumn>
+    );
+  }
+
+  return (
+    <MainColumn spacing="compact">
+      <div className="flex flex-col gap-5">
+        <Breadcrumbs current={breadcrumbLabel} />
+        <PartyHeadingSection
+          organizationName={organizationName}
+          slug={slug}
+          hasPhoto={currentOrganization?.hasPhoto ?? false}
+          year={financialYear}
+          years={PublishedFiscalYears.all}
+          updatedAt={updatedAt}
+          political={isUnpublished ? null : data?.political ?? null}
+          friendly={isUnpublished ? null : data?.friendly ?? null}
+          summary={isUnpublished ? null : data?.summary ?? null}
+          unpublished={isUnpublished}
+        />
+      </div>
+      <TransparencySection variant="party" />
+      {latterSections}
+    </MainColumn>
+  );
+}

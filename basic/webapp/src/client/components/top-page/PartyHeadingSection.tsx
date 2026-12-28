@@ -1,0 +1,71 @@
+import "server-only";
+import AmountSummary from "@/client/components/common/AmountSummary";
+import MistHeadingCard from "@/client/components/common/MistHeadingCard";
+import YearSegment from "@/client/components/common/YearSegment";
+import OrganizationAvatar from "@/client/components/home/OrganizationAvatar";
+import CashFlowSection from "@/client/components/top-page/CashFlowSection";
+import type { FinancialSummary } from "@/types/financial-summary";
+import type { SankeyData } from "@/types/sankey";
+
+interface PartyHeadingSectionProps {
+  organizationName: string;
+  slug: string;
+  /** 代表者の顔写真を配信できるか。false なら人型のアイコンにする */
+  hasPhoto: boolean;
+  year: number;
+  years: readonly number[];
+  updatedAt: string;
+  political: SankeyData | null;
+  friendly: SankeyData | null;
+  /** 収入総額・支出総額・現金残高。取得に失敗したときは null（0 円と区別できるよう金額を出さない） */
+  summary: FinancialSummary | null;
+  unpublished?: boolean;
+}
+
+/** 政党ページ冒頭の見出しカード。収入・支出・収支の金額と、区分タブつきの収支の流れを1枚にまとめる。 */
+export default function PartyHeadingSection({
+  organizationName,
+  slug,
+  hasPhoto,
+  year,
+  years,
+  updatedAt,
+  political,
+  friendly,
+  summary,
+  unpublished = false,
+}: PartyHeadingSectionProps) {
+  const yearOptions = years.map((y) => ({ year: y, href: `/o/${slug}/${y}` }));
+
+  return (
+    <MistHeadingCard
+      ariaLabel="政党情報"
+      avatar={
+        <OrganizationAvatar
+          slug={slug}
+          alt={`${organizationName}の代表者の写真`}
+          hasPhoto={hasPhoto}
+        />
+      }
+      title={`${organizationName}の収支`}
+      subtitle={`${year}年`}
+      updatedAt={updatedAt}
+      yearSwitch={{
+        sp: <YearSegment years={yearOptions} currentYear={year} />,
+        pc: <YearSegment years={yearOptions} currentYear={year} tone="plain" />,
+      }}
+    >
+      {unpublished ? (
+        <p className="font-bold text-[#5B6470]">この年の収支報告書は未公表です。</p>
+      ) : <AmountSummary
+        darkTopRule
+        items={[
+          { label: "収入総額", color: "#004FB8", amount: summary?.income ?? null },
+          { label: "支出総額", color: "#DC2626", amount: summary?.expense ?? null },
+          { label: "現金残高", color: "#6B7280", amount: summary?.balance ?? null },
+        ]}
+      />}
+      {!unpublished && <CashFlowSection id="cash-flow" political={political} friendly={friendly} />}
+    </MistHeadingCard>
+  );
+}
